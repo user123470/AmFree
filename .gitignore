@@ -10,15 +10,17 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.output
+.vinxi
+.tanstack/**
+.nitro
 *.local
 
-# Env - anti bocor, jangan commit apikey asli
-.env
-.env.local
-.env.development.local
-.env.production.local
+# Wrangler / Cloudflare
+.wrangler/
+.dev.vars
 
-# Editor
+# Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
