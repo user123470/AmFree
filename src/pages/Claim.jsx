@@ -8,7 +8,6 @@ export default function Claim() {
   const [error, setError] = useState('')
   const [toast, setToast] = useState({ show: false, msg: '' })
   const [result, setResult] = useState(null)
-  const [blocked, setBlocked] = useState(false)
 
   const YT_ID = import.meta.env.VITE_YOUTUBE_VIDEO_ID || 'dQw4w9WgXcQ'
 
@@ -20,81 +19,6 @@ export default function Claim() {
     setToast({ show: true, msg })
     setTimeout(() => setToast((t) => ({ ...t, show: false })), 2400)
   }
-
-  // Anti-debug / anti-piracy
-  useEffect(() => {
-    const block = () => {
-      setBlocked(true)
-      // Try to clear sensitive data
-      setEmail('')
-      setMagicUrl('')
-    }
-
-    // Disable context menu
-    const onContext = (e) => { e.preventDefault(); showToast('右键已禁用 右键被禁用'); return false }
-    // Disable keys
-    const onKey = (e) => {
-      const k = e.key?.toLowerCase()
-      if (
-        e.key === 'F12' ||
-        (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k)) ||
-        (e.ctrlKey && k === 'u')
-      ) {
-        e.preventDefault()
-        showToast('开发者工具已阻止')
-        block()
-        return false
-      }
-    }
-
-    // DevTools detection via window size
-    let devtoolsOpen = false
-    const checkDevTools = () => {
-      const threshold = 160
-      const widthDiff = window.outerWidth - window.innerWidth
-      const heightDiff = window.outerHeight - window.innerHeight
-      const isOpen = widthDiff > threshold || heightDiff > threshold
-      if (isOpen && !devtoolsOpen) {
-        devtoolsOpen = true
-        showToast('检测到开发者工具')
-        // Slight delay to avoid false positive on mobile keyboard
-        setTimeout(() => {
-          if (window.outerWidth - window.innerWidth > threshold || window.outerHeight - window.innerHeight > threshold) {
-            block()
-          }
-        }, 800)
-      } else if (!isOpen) {
-        devtoolsOpen = false
-      }
-    }
-
-    // Debugger trap (light)
-    const debuggerTrap = setInterval(() => {
-      if (blocked) return
-      const start = performance.now()
-      // eslint-disable-next-line no-debugger
-      debugger
-      const end = performance.now()
-      if (end - start > 100) {
-        // devtools likely open and paused
-        checkDevTools()
-      }
-    }, 2000)
-
-    const interval = setInterval(checkDevTools, 1000)
-
-    document.addEventListener('contextmenu', onContext)
-    document.addEventListener('keydown', onKey)
-    window.addEventListener('resize', checkDevTools)
-
-    return () => {
-      document.removeEventListener('contextmenu', onContext)
-      document.removeEventListener('keydown', onKey)
-      window.removeEventListener('resize', checkDevTools)
-      clearInterval(interval)
-      clearInterval(debuggerTrap)
-    }
-  }, [blocked])
 
   const handleSend = async () => {
     if (!isGmail(email)) {
@@ -138,19 +62,6 @@ export default function Claim() {
   }
 
   const reset = () => { setStep(1); setEmail(''); setMagicUrl(''); setResult(null); setError('') }
-
-  if (blocked) {
-    return (
-      <div className="debug-block">
-        <div>
-          <h1>访问被阻止<br/>Akses Diblokir</h1>
-          <p>Sistem mendeteksi pembukaan Developer Tools / percobaan melihat kode. Untuk melindungi sistem premium dan mencegah pembajakan API, akses dihentikan.</p>
-          <p style={{marginTop: 16, fontSize: 12, opacity: 0.7}}>Jika ini kesalahan, refresh halaman tanpa DevTools terbuka.</p>
-          <button onClick={() => location.reload()} style={{marginTop: 24, padding: '12px 22px', borderRadius: 999, border: '1px solid #333', background: '#fff', color: '#000', fontWeight: 600, cursor: 'pointer'}}>Refresh Halaman</button>
-        </div>
-      </div>
-    )
-  }
 
   return (
     <>
