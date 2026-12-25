@@ -252,3 +252,26 @@ export const verifyMagicLink = createServerFn({ method: "POST" })
       data: verifiedData,
     };
   });
+// ===== TAMBAHAN: helper untuk API baru =====
+async function callNewApi(path: string, init?: RequestInit) {
+  try {
+    const res = await fetch(`${NEW_API_BASE_URL}${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+    const text = await res.text();
+    let payload: Record<string, unknown> = {};
+    try {
+      payload = text ? JSON.parse(text) : {};
+    } catch {
+      payload = { raw: text };
+    }
+    return { status: res.status, payload };
+  } catch {
+    return null;
+  }
+}
