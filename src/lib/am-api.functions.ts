@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { API_BASE_URL, baseUrlFor, API_ENDPOINTS, SKYP_API_BASE_URL, SKYP_ENDPOINTS } from "@/config/api";
+import { API_BASE_URL, API_ENDPOINTS, SKYP_API_BASE_URL, SKYP_ENDPOINTS } from "@/config/api";
 
 export type HealthResult = {
   online: boolean;
@@ -151,6 +151,23 @@ export const getInfo = createServerFn({ method: "GET" }).handler(async (): Promi
   };
 });
 
+// SKYP memakai GET + query string, dengan header X-API-Key
+async function callSkyp(path: string, params: Record<string, string>) {
+  const key = process.env["SKYP_API_KEY"];
+  if (!key) {
+    return { status: 401, payload: { message: "API 2 belum bisa dipakai. Pilih API 1." } };
+  }
+  const result = await callApi(
+    `${path}?${new URLSearchParams(params)}`,
+    { headers: { "x-api-key": key } },
+    SKYP_API_BASE_URL,
+  );
+  // balasan bukan JSON (halaman keamanan) tidak boleh dianggap berhasil
+  if (result && Object.keys(result.payload).length === 0) return { ...result, status: 502 };
+  if (result && result.payload["success"] === false) return { ...result, status: 400 };
+  return result;
+}
+
 const apiSchema = z.enum(["1", "2"]).default("1");
 
 const emailSchema = z.object({ api: apiSchema, email: z.string().trim().min(3).max(320) });
@@ -161,10 +178,13 @@ export const sendMagicLink = createServerFn({ method: "POST" })
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) {
       return { ok: false, code: "INVALID_EMAIL", message: errorMessageFor("INVALID_EMAIL") };
     }
-    const result = await callApi(API_ENDPOINTS.sendLink, {
-      method: "POST",
-      body: JSON.stringify({ email: data.email }),
-    }, baseUrlFor(data.api));
+    const result =
+      data.api === "2"
+        ? await callSkyp(SKYP_ENDPOINTS.sendLink, { email: data.email })
+        : await callApi(API_ENDPOINTS.sendLink, {
+            method: "POST",
+            body: JSON.stringify({ email: data.email }),
+          });
     if (!result) {
       return { ok: false, code: "API_OFFLINE", message: errorMessageFor("API_OFFLINE") };
     }
@@ -190,10 +210,13 @@ export const verifyMagicLink = createServerFn({ method: "POST" })
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) {
       return { ok: false, code: "INVALID_EMAIL", message: errorMessageFor("INVALID_EMAIL") };
     }
-    const result = await callApi(API_ENDPOINTS.verify, {
-      method: "POST",
-      body: JSON.stringify({ email: data.email, magicLink: data.magicLink }),
-    }, baseUrlFor(data.api));
+    const result =
+      data.api === "2"
+        ? await callSkyp(SKYP_ENDPOINTS.verify, { email: data.email, link: data.magicLink })
+        : await callApi(API_ENDPOINTS.verify, {
+            method: "POST",
+            body: JSON.stringify({ email: data.email, magicLink: data.magicLink }),
+          });
     if (!result) {
       return { ok: false, code: "API_OFFLINE", message: errorMessageFor("API_OFFLINE") };
     }
@@ -235,6 +258,7 @@ export const verifyMagicLink = createServerFn({ method: "POST" })
         pickString({ ...premiumObj, ...nested, ...payload }, ["duration"]),
       validUntil: pickString({ ...premiumObj, ...nested, ...payload }, [
         "validUntil",
+        "premiumExpiresAt",
         "expiresAt",
         "expiry",
         "expireAt",
