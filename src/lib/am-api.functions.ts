@@ -275,3 +275,72 @@ async function callNewApi(path: string, init?: RequestInit) {
     return null;
   }
 }
+// ===== 1. Config =====
+export const getConfig = createServerFn({ method: "GET" }).handler(async () => {
+  const result = await callNewApi(NEW_API_ENDPOINTS.config);
+  if (!result || result.status >= 400) return { ok: false as const };
+  return { ok: true as const, ...result.payload };
+});
+
+// ===== 2. Key Status =====
+export const getKeyStatus = createServerFn({ method: "GET" }).handler(async () => {
+  const result = await callNewApi(NEW_API_ENDPOINTS.keyStatus);
+  if (!result || result.status >= 400) return { ok: false as const };
+  return { ok: true as const, ...result.payload };
+});
+
+// ===== 3. Bulk Create =====
+const newBulkSchema = z.object({
+  amount: z.number().int().min(1).max(50),
+});
+
+export const bulkCreateEmails = createServerFn({ method: "POST" })
+  .validator((data: unknown) => newBulkSchema.parse(data))
+  .handler(async ({ data }) => {
+    const result = await callNewApi(NEW_API_ENDPOINTS.emailBulk, {
+      method: "POST",
+      body: JSON.stringify({ amount: data.amount }),
+    });
+    if (!result) {
+      return { ok: false as const, code: "API_OFFLINE", message: errorMessageFor("API_OFFLINE") };
+    }
+    if (result.status >= 400) return readableError(result.payload, result.status);
+
+    const emails = Array.isArray(result.payload["data"])
+      ? (result.payload["data"] as string[])
+      : Array.isArray(result.payload["emails"])
+        ? (result.payload["emails"] as string[])
+        : [];
+    return { ok: true as const, emails };
+  });
+
+// ===== 4. Send Link Verifikasi =====
+const newEmailSchema = z.object({ email: z.string().trim().email() });
+
+export const sendVerificationLink = createServerFn({ method: "GET" })
+  .validator((data: unknown) => newEmailSchema.parse(data))
+  .handler(async ({ data }) => {
+    const result = await callNewApi(
+      `${NEW_API_ENDPOINTS.sendLink}?email=${encodeURIComponent(data.email)}`,
+    );
+    if (!result) return { ok: false as const, code: "API_OFFLINE", message: errorMessageFor("API_OFFLINE") };
+    if (result.status >= 400) return readableError(result.payload, result.status);
+    return { ok: true as const, message: "Link verifikasi berhasil dikirim." };
+  });
+
+// ===== 5. Request Premium =====
+const newPremSchema = z.object({
+  email: z.string().trim().email(),
+  link: z.string().trim().min(10),
+});
+
+export const requestPremium = createServerFn({ method: "GET" })
+  .validator((data: unknown) => newPremSchema.parse(data))
+  .handler(async ({ data }) => {
+    const result = await callNewApi(
+      `${NEW_API_ENDPOINTS.reqPrem}?email=${encodeURIComponent(data.email)}&link=${encodeURIComponent(data.link)}`,
+    );
+    if (!result) return { ok: false as const, code: "API_OFFLINE", message: errorMessageFor("API_OFFLINE") };
+    if (result.status >= 400) return readableError(result.payload, result.status);
+    return { ok: true as const, message: "Premium berhasil diverifikasi.", data: result.payload };
+  });
