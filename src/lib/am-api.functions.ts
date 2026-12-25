@@ -1,12 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import {
-  API_BASE_URL,
-  API_ENDPOINTS,
-  SKYP_API_BASE_URL,
-  SKYP_API_ENDPOINTS,
-} from "@/config/api";
+import { API_BASE_URL, API_ENDPOINTS, SKYP_API_BASE_URL, SKYP_ENDPOINTS } from "@/config/api";
 
 export type HealthResult = {
   online: boolean;
@@ -95,14 +90,15 @@ export function errorMessageFor(code?: string): string {
 async function callApi(
   path: string,
   init?: RequestInit,
+  base: string = API_BASE_URL,
 ): Promise<{ status: number; payload: Record<string, unknown> } | null> {
   try {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+    const response = await fetch(`${base}${path}`, {
       ...init,
       headers: {
         "content-type": "application/json",
         origin: API_BASE_URL,
-        referer: `${API_BASE_URL}/`,
+        referer: `${base}/`,
         ...(init?.headers ?? {}),
       },
       signal: AbortSignal.timeout(30000),
@@ -203,17 +199,20 @@ export const verifyMagicLink = createServerFn({ method: "POST" })
     }
 
     const payload = result.payload;
+    // API asli membungkus data di payload.result: { user: {...}, premium: {...} }
     const nested = (payload["data"] ?? payload["result"] ?? {}) as Record<string, unknown>;
     const userObj = (nested["user"] ?? {}) as Record<string, unknown>;
     const premiumObj = (nested["premium"] ?? nested) as Record<string, unknown>;
     const plan = (premiumObj["plan"] ?? payload["plan"] ?? nested["plan"] ?? {}) as
-      | Record<string, unknown>
-      | string;
+      Record<string, unknown> | string;
     const planObject = typeof plan === "string" ? { name: plan } : plan;
     const benefits = [premiumObj["benefits"], payload["benefits"], nested["benefits"]].find(
       (value) => Array.isArray(value),
     ) as unknown[] | undefined;
 
+    // uid dan orderId bukan kata sensitif (beda dari idToken/refreshToken),
+    // tapi diambil manual karena pickString() men-skip apa saja yang match /token|.../i
+    // dan "uid" / "orderId" kebetulan aman dari regex itu — tetap eksplisit biar jelas asalnya.
     const uid =
       typeof userObj["uid"] === "string" && userObj["uid"].trim() !== ""
         ? userObj["uid"]
@@ -255,156 +254,76 @@ export const verifyMagicLink = createServerFn({ method: "POST" })
     };
   });
 
-// ============================================================
-// ===== TAMBAHAN: API BARU (skyp.isaaw.web.id) ===============
-// Semua di bawah ini pakai SKYP_API_BASE_URL, tidak menyentuh
-// API_BASE_URL / fungsi lama di atas.
-// ============================================================
+export type SkypHealthResult = {
+  online: boolean;
+  checkedAt: string;
+};
 
-async function callSkypApi(
-  path: string,
-  init?: RequestInit,
-): Promise<{ status: number; payload: Record<string, unknown> } | null> {
-  try {
-    const response = await fetch(`${SKYP_API_BASE_URL}${path}`, {
-      ...init,
-      headers: {
-        "content-type": "application/json",
-        origin: SKYP_API_BASE_URL,
-        referer: `${SKYP_API_BASE_URL}/`,
-        ...(init?.headers ?? {}),
-      },
-      signal: AbortSignal.timeout(30000),
-    });
-    let payload: Record<string, unknown> = {};
-    try {
-      const parsed = await response.json();
-      if (parsed && typeof parsed === "object") payload = parsed as Record<string, unknown>;
-    } catch {
-      payload = {};
-    }
-    return { status: response.status, payload };
-  } catch {
-    return null;
-  }
-}
+export type SkypConfigResult = {
+  ok: boolean;
+  contact?: Record<string, string> | undefined;
+  bulkLimit?: number | undefined;
+  raw?: Record<string, unknown> | undefined;
+};
 
-// 1. GET /api/health  → Health check server skyp
-export const skypHealth = createServerFn({ method: "GET" }).handler(async () => {
-  const result = await callSkypApi(SKYP_API_ENDPOINTS.health);
-  if (!result || result.status >= 400) return { ok: false as const };
-  return { ok: true as const, ...result.payload };
-});
+export type KeyStatusResult = {
+  ok: boolean;
+  valid?: boolean | undefined;
+  quota?: { used?: number | undefined; total?: number | undefined } | undefined;
+  expiresAt?: string | undefined;
+  message: string;
+};
 
-// 2. GET /api/config  → Info kontak & limit bulk
-export const skypGetConfig = createServerFn({ method: "GET" }).handler(async () => {
-  const result = await callSkypApi(SKYP_API_ENDPOINTS.config);
-  if (!result || result.status >= 400) return { ok: false as const };
-  return { ok: true as const, ...result.payload };
-});
+export const getSkypHealth = createServerFn({ method: "GET" }).handler(
+  async (): Promise<SkypHealthResult> => {
+    const checkedAt = new Date().toISOString();
+    const result = await callApi(SKYP_ENDPOINTS.health, undefined, SKYP_API_BASE_URL);
+    if (!result || result.status >= 400) return { online: false, checkedAt };
+    const status = result.payload["status"];
+    return { online: status === "online" || status === true || status === "ok", checkedAt };
+  },
+);
 
-// 3. GET /api/key/status  → Cek status & kuota key
-export const skypGetKeyStatus = createServerFn({ method: "GET" }).handler(async () => {
-  const result = await callSkypApi(SKYP_API_ENDPOINTS.keyStatus);
-  if (!result || result.status >= 400) return { ok: false as const };
-  return { ok: true as const, ...result.payload };
-});
-
-// 4. POST /api/am/email/bulk  → Bulk create akun
-const skypBulkSchema = z.object({
-  amount: z.number().int().min(1).max(50),
-});
-
-export const skypBulkCreateEmails = createServerFn({ method: "POST" })
-  .validator((data: unknown) => skypBulkSchema.parse(data))
-  .handler(async ({ data }): Promise<
-    | { ok: true; emails: string[] }
-    | { ok: false; code?: string; message: string }
-  > => {
-    const result = await callSkypApi(SKYP_API_ENDPOINTS.emailBulk, {
-      method: "POST",
-      body: JSON.stringify({ amount: data.amount }),
-    });
-    if (!result) {
-      return { ok: false, code: "API_OFFLINE", message: errorMessageFor("API_OFFLINE") };
-    }
-    if (result.status >= 400 || result.payload["status"] === false) {
-      return readableError(result.payload, result.status);
-    }
-
-    const raw = result.payload["data"] ?? result.payload["emails"] ?? result.payload["accounts"];
-    const emails = Array.isArray(raw)
-      ? raw
-          .map((item) =>
-            typeof item === "string"
-              ? item
-              : item && typeof item === "object" && typeof (item as Record<string, unknown>)["email"] === "string"
-                ? ((item as Record<string, unknown>)["email"] as string)
-                : null,
-          )
-          .filter((e): e is string => Boolean(e))
-      : [];
-
-    return { ok: true, emails };
-  });
-
-// 5. GET /api/am/sendlink  → Kirim link verifikasi
-const skypEmailSchema = z.object({ email: z.string().trim().email() });
-
-export const skypSendVerificationLink = createServerFn({ method: "GET" })
-  .validator((data: unknown) => skypEmailSchema.parse(data))
-  .handler(async ({ data }): Promise<ActionResult> => {
-    const result = await callSkypApi(
-      `${SKYP_API_ENDPOINTS.sendLink}?email=${encodeURIComponent(data.email)}`,
-    );
-    if (!result) {
-      return { ok: false, code: "API_OFFLINE", message: errorMessageFor("API_OFFLINE") };
-    }
-    if (result.status >= 400 || result.payload["status"] === false) {
-      return readableError(result.payload, result.status);
-    }
-    return { ok: true, message: "Link verifikasi berhasil dikirim.", data: { email: data.email } };
-  });
-
-// 6. GET /api/amp/reqprem  → Verifikasi premium
-const skypPremSchema = z.object({
-  email: z.string().trim().email(),
-  link: z.string().trim().min(10),
-});
-
-export const skypRequestPremium = createServerFn({ method: "GET" })
-  .validator((data: unknown) => skypPremSchema.parse(data))
-  .handler(async ({ data }): Promise<ActionResult> => {
-    const result = await callSkypApi(
-      `${SKYP_API_ENDPOINTS.reqPrem}?email=${encodeURIComponent(data.email)}&link=${encodeURIComponent(data.link)}`,
-    );
-    if (!result) {
-      return { ok: false, code: "API_OFFLINE", message: errorMessageFor("API_OFFLINE") };
-    }
-    if (result.status >= 400 || result.payload["status"] === false) {
-      return readableError(result.payload, result.status);
-    }
-
+export const getSkypConfig = createServerFn({ method: "GET" }).handler(
+  async (): Promise<SkypConfigResult> => {
+    const result = await callApi(SKYP_ENDPOINTS.config, undefined, SKYP_API_BASE_URL);
+    if (!result || result.status >= 400) return { ok: false };
     const payload = result.payload;
-    const nested = (payload["data"] ?? payload["result"] ?? {}) as Record<string, unknown>;
-    const premiumObj = (nested["premium"] ?? nested) as Record<string, unknown>;
+    const contact =
+      payload["contact"] && typeof payload["contact"] === "object"
+        ? (payload["contact"] as Record<string, string>)
+        : undefined;
+    const bulk = (payload["bulk"] ?? {}) as Record<string, unknown>;
+    const limit = typeof bulk["limit"] === "number" ? bulk["limit"] : undefined;
+    return { ok: true, contact, bulkLimit: limit, raw: payload };
+  },
+);
 
+const keySchema = z.object({ key: z.string().trim().min(1).max(256) });
+
+export const getKeyStatus = createServerFn({ method: "POST" })
+  .validator((data: unknown) => keySchema.parse(data))
+  .handler(async ({ data }): Promise<KeyStatusResult> => {
+    // asumsi: key dikirim via header x-api-key. kalau server minta query/body, ganti di sini.
+    const result = await callApi(
+      SKYP_ENDPOINTS.keyStatus,
+      { method: "GET", headers: { "x-api-key": data.key } },
+      SKYP_API_BASE_URL,
+    );
+    if (!result) return { ok: false, message: errorMessageFor("API_OFFLINE") };
+    if (result.status >= 400) {
+      return { ok: false, message: readableError(result.payload, result.status).message };
+    }
+    const p = result.payload;
+    const quota = (p["quota"] ?? {}) as Record<string, unknown>;
     return {
       ok: true,
-      message: pickString(payload, ["message", "msg"]) ?? "Premium berhasil diverifikasi.",
-      data: {
-        email: pickString({ ...nested, ...payload }, ["email"]) ?? data.email,
-        uid: pickString({ ...nested, ...payload }, ["uid"]),
-        orderId: pickString({ ...nested, ...payload }, ["orderId", "order_id"]),
-        plan: pickString(premiumObj, ["plan", "name", "type"]),
-        duration: pickString(premiumObj, ["duration"]) ?? pickString({ ...nested, ...payload }, ["duration"]),
-        validUntil: pickString({ ...premiumObj, ...nested, ...payload }, [
-          "validUntil",
-          "expiresAt",
-          "expiry",
-          "expireAt",
-          "until",
-        ]),
+      valid: typeof p["valid"] === "boolean" ? p["valid"] : true,
+      quota: {
+        used: typeof quota["used"] === "number" ? quota["used"] : undefined,
+        total: typeof quota["total"] === "number" ? quota["total"] : undefined,
       },
+      expiresAt: typeof p["expiresAt"] === "string" ? p["expiresAt"] : undefined,
+      message: "Status key berhasil diambil.",
     };
   });
