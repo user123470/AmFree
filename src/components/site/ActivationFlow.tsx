@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { API_OPTIONS, type ApiChoice } from "@/config/api";
 import { useApiInfo } from "@/hooks/use-api-status";
 import { sendMagicLink, verifyMagicLink, type ActionResult } from "@/lib/am-api.functions";
 
@@ -17,6 +18,7 @@ type Step = 1 | 2 | 3 | 4 | 5;
 
 type PersistedState = {
   step: Step;
+  api: ApiChoice;
   email: string;
   magicLink: string;
   linkSentAt: number | null;
@@ -154,6 +156,7 @@ export function ActivationFlow() {
   const [step, setStep] = useState<Step>(1);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [email, setEmail] = useState("");
+  const [api, setApi] = useState<ApiChoice>("1");
   const [magicLink, setMagicLink] = useState("");
   const [sendResult, setSendResult] = useState<ActionResult | null>(null);
   const [verifyResult, setVerifyResult] = useState<ActionResult | null>(null);
@@ -178,6 +181,7 @@ export function ActivationFlow() {
     const persisted = loadPersistedState();
     if (persisted) {
       if (persisted.step) setStep(persisted.step);
+      if (API_OPTIONS.some((o) => o.ready && o.id === persisted.api)) setApi(persisted.api!);
       if (persisted.email) setEmail(persisted.email);
       if (persisted.magicLink) setMagicLink(persisted.magicLink);
       if (persisted.linkSentAt) setLinkSentAt(persisted.linkSentAt);
@@ -200,11 +204,11 @@ export function ActivationFlow() {
       clearPersistedState();
       return;
     }
-    savePersistedState({ step, email, magicLink, linkSentAt, sendResult, verifyResult });
-  }, [hydrated, step, email, magicLink, linkSentAt, sendResult, verifyResult]);
+    savePersistedState({ step, api, email, magicLink, linkSentAt, sendResult, verifyResult });
+  }, [hydrated, step, api, email, magicLink, linkSentAt, sendResult, verifyResult]);
 
   const sendMutation = useMutation({
-    mutationFn: (value: string) => send({ data: { email: value } }),
+    mutationFn: (value: string) => send({ data: { api, email: value } }),
     onSuccess: (result) => {
       setSendResult(result);
       if (result.ok) {
@@ -221,7 +225,7 @@ export function ActivationFlow() {
   });
 
   const verifyMutation = useMutation({
-    mutationFn: (values: { email: string; magicLink: string }) => verify({ data: values }),
+    mutationFn: (values: { email: string; magicLink: string }) => verify({ data: { api, ...values } }),
     onSuccess: (result) => setVerifyResult(result),
     onError: () =>
       setVerifyResult({
@@ -271,6 +275,35 @@ export function ActivationFlow() {
     <div
       className={`space-y-6 transition-opacity duration-300 ${hydrated ? "opacity-100" : "opacity-0"}`}
     >
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium">Pilih API</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {API_OPTIONS.map((option) => (
+            <label
+              key={option.id}
+              className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-card px-3 text-sm has-checked:border-primary has-checked:bg-accent has-disabled:cursor-not-allowed has-disabled:text-muted-foreground"
+            >
+              <input
+                type="radio"
+                name="api"
+                value={option.id}
+                checked={api === option.id}
+                disabled={!option.ready || sendMutation.isPending || verifyMutation.isPending}
+                onChange={() => {
+                  setApi(option.id);
+                  restartFlow();
+                }}
+                className="accent-primary"
+              />
+              <span>
+                {option.label}
+                {!option.ready && " (belum tersedia)"}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       {/* Smooth Animated Stepper Bar */}
       <div className="rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-5">
         <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">

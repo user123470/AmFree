@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { API_BASE_URL, API_ENDPOINTS, SKYP_API_BASE_URL, SKYP_ENDPOINTS } from "@/config/api";
+import { API_BASE_URL, baseUrlFor, API_ENDPOINTS, SKYP_API_BASE_URL, SKYP_ENDPOINTS } from "@/config/api";
 
 export type HealthResult = {
   online: boolean;
@@ -97,7 +97,7 @@ async function callApi(
       ...init,
       headers: {
         "content-type": "application/json",
-        origin: API_BASE_URL,
+        origin: base,
         referer: `${base}/`,
         ...(init?.headers ?? {}),
       },
@@ -151,7 +151,9 @@ export const getInfo = createServerFn({ method: "GET" }).handler(async (): Promi
   };
 });
 
-const emailSchema = z.object({ email: z.string().trim().min(3).max(320) });
+const apiSchema = z.enum(["1", "2"]).default("1");
+
+const emailSchema = z.object({ api: apiSchema, email: z.string().trim().min(3).max(320) });
 
 export const sendMagicLink = createServerFn({ method: "POST" })
   .validator((data: unknown) => emailSchema.parse(data))
@@ -162,7 +164,7 @@ export const sendMagicLink = createServerFn({ method: "POST" })
     const result = await callApi(API_ENDPOINTS.sendLink, {
       method: "POST",
       body: JSON.stringify({ email: data.email }),
-    });
+    }, baseUrlFor(data.api));
     if (!result) {
       return { ok: false, code: "API_OFFLINE", message: errorMessageFor("API_OFFLINE") };
     }
@@ -177,6 +179,7 @@ export const sendMagicLink = createServerFn({ method: "POST" })
   });
 
 const verifySchema = z.object({
+  api: apiSchema,
   email: z.string().trim().min(3).max(320),
   magicLink: z.string().trim().min(10).max(4000),
 });
@@ -190,7 +193,7 @@ export const verifyMagicLink = createServerFn({ method: "POST" })
     const result = await callApi(API_ENDPOINTS.verify, {
       method: "POST",
       body: JSON.stringify({ email: data.email, magicLink: data.magicLink }),
-    });
+    }, baseUrlFor(data.api));
     if (!result) {
       return { ok: false, code: "API_OFFLINE", message: errorMessageFor("API_OFFLINE") };
     }
