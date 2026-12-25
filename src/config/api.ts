@@ -1,3 +1,7 @@
+// ============================================
+// API LAMA (am-premium-nimzz.vercel.app)
+// JANGAN DIUBAH
+// ============================================
 export const API_BASE_URL =
   import.meta.env["VITE_API_BASE_URL"] ?? "https://am-premium-nimzz.vercel.app";
 
@@ -6,13 +10,14 @@ export const API_ENDPOINTS = {
   info: "/api/info",
   sendLink: "/api/send-link",
   verify: "/api/verify",
-};
+} as const;
 
-// ===== TAMBAHAN: API baru (skyp.isaaw.web.id) =====
-// Base URL lama tidak disentuh.
-export const NEW_API_BASE_URL = "https://skyp.isaaw.web.id";
+// ============================================
+// API BARU (skyp.isaaw.web.id) — TAMBAHAN
+// ============================================
+export const SKYP_API_BASE_URL = "https://skyp.isaaw.web.id";
 
-export const NEW_API_ENDPOINTS = {
+export const SKYP_API_ENDPOINTS = {
   health: "/api/health",
   config: "/api/config",
   keyStatus: "/api/key/status",
