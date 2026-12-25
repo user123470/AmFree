@@ -5,9 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Sora", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -42,13 +42,11 @@
   --color-surface: var(--surface);
   --color-ring-offset-background: var(--background);
 
-  --shadow-soft:
-    0 1px 2px oklch(0.18 0.02 260 / 0.04), 0 10px 28px -6px oklch(0.18 0.02 260 / 0.06);
-  --shadow-lift:
-    0 6px 18px -4px oklch(0.18 0.02 260 / 0.07), 0 24px 48px -12px oklch(0.18 0.02 260 / 0.12);
+  --shadow-soft: 0 1px 2px oklch(0.18 0.02 260 / 0.05);
+  --shadow-lift: 0 2px 8px oklch(0.18 0.02 260 / 0.08);
 
-  --animate-fade-up: reveal-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-fade-in: reveal-fade 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-up: reveal-up 0.2s ease-out both;
+  --animate-fade-in: reveal-fade 0.2s ease-out both;
 }
 
 :root {
@@ -110,11 +108,11 @@
 @keyframes reveal-up {
   from {
     opacity: 0;
-    transform: translate3d(0, 22px, 0) scale3d(0.985, 0.985, 1);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transform: none;
   }
 }
 
@@ -233,51 +231,20 @@
   }
 }
 
-/* Studio Architectural Grid & 60fps Motion Utilities */
+/* Plain surface, no decorative grid */
 .bg-studio-grid {
-  background-size: 40px 40px;
-  background-image:
-    linear-gradient(to right, oklch(0.18 0.02 260 / 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(0.18 0.02 260 / 0.035) 1px, transparent 1px);
+  background: var(--background);
 }
 
-.dark .bg-studio-grid {
-  background-image:
-    linear-gradient(to right, oklch(1 0 0 / 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 0.04) 1px, transparent 1px);
-}
-
-/* Scroll-Reveal 60fps States */
-.reveal-base {
-  will-change: transform, opacity;
-  transition:
-    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.reveal-hidden-up {
-  opacity: 0;
-  transform: translate3d(0, 26px, 0) scale3d(0.985, 0.985, 1);
-}
-
-.reveal-hidden-left {
-  opacity: 0;
-  transform: translate3d(-24px, 0, 0);
-}
-
-.reveal-hidden-right {
-  opacity: 0;
-  transform: translate3d(24px, 0, 0);
-}
-
-.reveal-hidden-scale {
-  opacity: 0;
-  transform: scale3d(0.95, 0.95, 1) translate3d(0, 12px, 0);
-}
-
+/* Reveal helpers: kept as no-ops so existing markup still works */
+.reveal-base,
+.reveal-hidden-up,
+.reveal-hidden-left,
+.reveal-hidden-right,
+.reveal-hidden-scale,
 .reveal-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  transform: none;
 }
 
 .motion-surface {
@@ -290,9 +257,8 @@
 }
 
 .motion-surface:hover {
-  transform: translate3d(0, -4px, 0);
+  border-color: var(--border);
   box-shadow: var(--shadow-lift);
-  border-color: oklch(0.5 0.21 262 / 0.32);
 }
 
 .motion-press {
@@ -305,12 +271,8 @@
     color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.motion-press:hover:not(:disabled) {
-  transform: translate3d(0, -1.5px, 0);
-}
-
 .motion-press:active:not(:disabled) {
-  transform: translate3d(0, 0, 0) scale3d(0.96, 0.96, 1);
+  opacity: 0.85;
 }
 
 .animate-page-enter {
@@ -325,12 +287,9 @@
   animation: step-backward 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-packet {
-  animation: packet-travel 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
+.animate-packet,
 .animate-float-subtle {
-  animation: float-frame 5.5s ease-in-out infinite;
+  animation: none;
 }
 
 .stagger-1 {
@@ -348,33 +307,6 @@
 
 .spotlight-card {
   position: relative;
-  overflow: hidden;
-}
-
-.spotlight-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
-  background: radial-gradient(
-    460px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    oklch(0.5 0.21 262 / 0.075),
-    transparent 60%
-  );
-}
-
-.dark .spotlight-card::before {
-  background: radial-gradient(
-    460px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    oklch(0.64 0.19 260 / 0.12),
-    transparent 60%
-  );
-}
-
-.spotlight-card:hover::before {
-  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
