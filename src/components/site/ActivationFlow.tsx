@@ -4,19 +4,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { SignalPipeline, SpotlightSurface } from "@/components/site/MotionPrimitives";
-import { TestimonialCanvasStudio } from "@/components/site/TestimonialCanvas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useApiInfo } from "@/hooks/use-api-status";
 import { sendMagicLink, verifyMagicLink, type ActionResult } from "@/lib/am-api.functions";
-import {
-  maskEmail,
-  maskOrderId,
-  maskUid,
-  type TestimonialRecord,
-} from "@/lib/testimonials.functions";
 
 const LINK_LIFETIME_SECONDS = 5 * 60;
 const ACTIVATION_STORAGE_KEY = "am_activation_state";
@@ -344,12 +336,11 @@ export function ActivationFlow() {
       </div>
 
       {/* Directional 60fps Animated Step Card */}
-      <SpotlightSurface
+      <div
         key={step}
         className={`${
           direction === "forward" ? "animate-step-enter" : "animate-step-back"
         } p-6 sm:p-8`}
-        interactive={false}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
           <div>
@@ -430,8 +421,6 @@ export function ActivationFlow() {
               Tekan tombol Kirim Link. Website akan meminta layanan mengirim email verifikasi ke
               alamat kamu.
             </p>
-
-            <SignalPipeline compact />
 
             <div className="space-y-2">
               <Label htmlFor="email-step2">Email</Label>
@@ -661,7 +650,7 @@ export function ActivationFlow() {
               )}
           </form>
         )}
-      </SpotlightSurface>
+      </div>
     </div>
   );
 }
@@ -694,23 +683,9 @@ function SuccessCard({
     }
   }
 
-  const canvasRecord: TestimonialRecord = {
-    id: "AM-VERIFIED",
-    maskedEmail: maskEmail(result.data?.email),
-    maskedUid: maskUid(result.data?.uid),
-    maskedOrderId: maskOrderId(result.data?.orderId),
-    plan: result.data?.plan ?? "Alight Motion Pro / Member",
-    licenseType: "Yearly VIP License",
-    productId: "am.full.sub.annual.19q4",
-    duration: result.data?.duration ?? "1 Tahun",
-    validUntil: result.data?.validUntil ?? "Aktif 1 Tahun",
-    activatedAt: new Date().toISOString(),
-    source: "live",
-  };
-
   return (
     <div className="animate-fade-up space-y-6">
-      <SpotlightSurface className="border-success/35 p-6 sm:p-8" interactive={false}>
+      <div className="border-success/35 p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
           <p className="flex items-center gap-2.5 text-lg font-semibold">
             <i className="fa-solid fa-circle-check text-success" aria-hidden="true" />
@@ -727,12 +702,6 @@ function SuccessCard({
             >
               <i className="fa-regular fa-copy text-xs" aria-hidden="true" />
               <span>Salin Detail</span>
-            </Button>
-            <Button asChild size="sm" className="motion-press gap-2">
-              <Link to="/testimoni">
-                <i className="fa-solid fa-vector-square text-xs" aria-hidden="true" />
-                <span>Lihat di Canvas Testimoni</span>
-              </Link>
             </Button>
           </div>
         </div>
@@ -785,12 +754,6 @@ function SuccessCard({
           </div>
         )}
 
-        <div className="mt-6 border-t border-border pt-6">
-          <p className="mb-3 text-sm font-semibold text-foreground">
-            Kartu Bukti Canvas (Data Sensitif Disensor Otomatis)
-          </p>
-          <TestimonialCanvasStudio record={canvasRecord} />
-        </div>
 
         <div className="mt-6 space-y-4">
           <Notice tone="warning">
@@ -809,7 +772,7 @@ function SuccessCard({
             <span>Aktivasi Email Lain</span>
           </Button>
         </div>
-      </SpotlightSurface>
+      </div>
     </div>
   );
 }

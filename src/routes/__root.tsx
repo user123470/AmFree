@@ -14,8 +14,6 @@ import appCss from "../styles.css?url";
 import { reportError } from "../lib/error-reporting";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
-import { BottomNav } from "@/components/site/BottomNav";
-import { NimzzAI } from "@/components/site/NimzzAI";
 import { Toaster } from "@/components/ui/sonner";
 import { siteConfig, absoluteUrl } from "@/config/site";
 
@@ -236,9 +234,7 @@ function RootComponent() {
           </div>
         </main>
         <Footer />
-        <BottomNav />
       </div>
-      <NimzzAI />
       <Toaster />
     </QueryClientProvider>
   );

@@ -3,17 +3,9 @@ import { Link } from "@tanstack/react-router";
 const primaryLinks = [
   { to: "/", label: "Beranda" },
   { to: "/aktivasi", label: "Aktivasi" },
-  { to: "/testimoni", label: "Live Canvas Testimoni" },
-  { to: "/panduan", label: "Panduan Lengkap" },
-  { to: "/troubleshooting", label: "Troubleshooting" },
 ];
 
 const secondaryLinks = [
-  { to: "/faq", label: "FAQ" },
-  { to: "/status", label: "Status API" },
-  { to: "/sistem", label: "Arsitektur Sistem" },
-  { to: "/donasi", label: "Donasi" },
-  { to: "/kontribusi", label: "Kontribusi" },
 ];
 
 export function Footer() {

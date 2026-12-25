@@ -4,12 +4,6 @@ import { useState } from "react";
 const navItems = [
   { to: "/", label: "Beranda" },
   { to: "/aktivasi", label: "Aktivasi" },
-  { to: "/testimoni", label: "Testimoni" },
-  { to: "/panduan", label: "Panduan" },
-  { to: "/troubleshooting", label: "Bantuan" },
-  { to: "/status", label: "Status" },
-  { to: "/donasi", label: "Donasi" },
-  { to: "/kontribusi", label: "Kontribusi" },
 ] as const;
 
 export function Navbar() {

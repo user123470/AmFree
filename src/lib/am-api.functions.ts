@@ -240,13 +240,6 @@ export const verifyMagicLink = createServerFn({ method: "POST" })
       benefits: benefits?.filter((b): b is string => typeof b === "string"),
     };
 
-    try {
-      const { recordActivationTestimonial } = await import("@/lib/testimonials.functions");
-      recordActivationTestimonial(verifiedData);
-    } catch {
-      // non-blocking testimonial recording
-    }
-
     return {
       ok: true,
       message: "Verifikasi berhasil.",
