@@ -23,7 +23,7 @@ export function useApiInfo() {
 }
 
 export function formatUptime(seconds?: number) {
-  if (typeof seconds !== "number" || Number.isNaN(seconds)) return "—";
+  if (typeof seconds !== "number" || Number.isNaN(seconds)) return "-";
   const total = Math.max(0, Math.floor(seconds));
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
@@ -34,8 +34,8 @@ export function formatUptime(seconds?: number) {
 }
 
 export function formatTime(iso?: string) {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
   return date.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "medium" });
 }

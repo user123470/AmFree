@@ -11,7 +11,7 @@ const description =
 export const Route = createFileRoute("/aktivasi")({
   head: () =>
     buildPageSeo({
-      title: "Aktivasi Akun — Alight Motion Premium",
+      title: "Aktivasi Akun | Alight Motion Premium",
       description,
       path: "/aktivasi",
     }),
@@ -43,9 +43,9 @@ function AktivasiPage() {
 
       <section className="mx-auto max-w-2xl px-5 pb-16">
         <h2 className="text-sm font-medium text-muted-foreground">Catatan</h2>
-        <ul className="mt-3 space-y-2 text-[15px] leading-relaxed">
+        <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-relaxed">
           {tips.map((t) => (
-            <li key={t}>• {t}</li>
+            <li key={t}>{t}</li>
           ))}
         </ul>
       </section>

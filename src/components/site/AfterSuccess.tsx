@@ -1,3 +1,4 @@
+import { StepList } from "@/components/site/StepList";
 const steps = [
   "Pakai email yang sama dengan yang kamu masukkan di sini.",
   "Buka aplikasi Alight Motion, lalu login dengan akun itu.",
@@ -9,13 +10,7 @@ export function AfterSuccess() {
   return (
     <section className="mx-auto max-w-2xl px-5 pb-16">
       <h2 className="text-sm font-medium text-muted-foreground">Setelah berhasil</h2>
-      <ol className="mt-3 space-y-2 text-[15px] leading-relaxed">
-        {steps.map((s, i) => (
-          <li key={s}>
-            {i + 1}. {s}
-          </li>
-        ))}
-      </ol>
+      <StepList items={steps} />
       <p className="mt-5 text-sm text-muted-foreground">
         Kami nggak pernah minta password, token, atau credential.
       </p>

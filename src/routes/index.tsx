@@ -1,3 +1,4 @@
+import { StepList } from "@/components/site/StepList";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { AfterSuccess } from "@/components/site/AfterSuccess";
@@ -43,14 +44,7 @@ function Home() {
 
       <section className="mx-auto max-w-2xl px-5 pb-16">
         <h2 className="text-sm font-medium text-muted-foreground">Caranya</h2>
-        <ol className="mt-4 space-y-3">
-          {steps.map((step, i) => (
-            <li key={step} className="flex gap-3 text-[15px] leading-relaxed">
-              <span className="text-muted-foreground">{i + 1}.</span>
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
+        <StepList items={steps} />
       </section>
 
       <AfterSuccess />

@@ -2,7 +2,7 @@ export const siteConfig = {
   siteUrl: "https://alight-motion-premium-nimzz.web.id",
   siteName: "Alight Motion Premium Creator",
   shortName: "AM Premium Creator",
-  title: "Alight Motion Premium Creator — Aktivasi Pro Gratis oleh Nimzz",
+  title: "Alight Motion Premium Creator: Aktivasi Pro Gratis oleh Nimzz",
   description:
     "Platform utilitas komunitas gratis & unofficial oleh Nimzz untuk aktivasi Alight Motion Premium (Pro) melalui verifikasi Magic Link instan lengkap dengan panduan visual.",
   keywords:

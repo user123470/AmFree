@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const navItems = [
   { to: "/", label: "Beranda" },
@@ -8,6 +8,13 @@ const navItems = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
@@ -52,12 +59,11 @@ export function Navbar() {
             className="motion-press hidden items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-2xs hover:bg-primary/92 sm:inline-flex"
           >
             <span>Mulai Aktivasi</span>
-            <i className="fa-solid fa-arrow-right text-[11px]" aria-hidden="true" />
           </Link>
 
           <button
             type="button"
-            className="motion-press inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-surface lg:hidden"
+            className="motion-press inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-surface lg:hidden"
             aria-label={open ? "Tutup menu navigasi" : "Buka menu navigasi"}
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
@@ -79,7 +85,7 @@ export function Navbar() {
           />
           <div className="animate-step-enter relative z-40 border-t border-border bg-card lg:hidden">
             <ul className="container-page divide-y divide-border/60 py-2">
-              {navItems.map((item, idx) => (
+              {navItems.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
@@ -87,15 +93,8 @@ export function Navbar() {
                     className="flex items-center justify-between py-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:font-semibold data-[status=active]:text-primary"
                   >
                     <span className="flex items-center gap-3">
-                      <span className="font-mono text-xs text-muted-foreground/70 tabular-nums">
-                        0{idx + 1}
-                      </span>
                       <span>{item.label}</span>
                     </span>
-                    <i
-                      className="fa-solid fa-chevron-right text-[11px] text-muted-foreground/60"
-                      aria-hidden="true"
-                    />
                   </Link>
                 </li>
               ))}
@@ -106,7 +105,6 @@ export function Navbar() {
                   className="motion-press flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
                 >
                   <span>Mulai Aktivasi</span>
-                  <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
                 </Link>
               </li>
             </ul>

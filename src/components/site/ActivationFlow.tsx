@@ -53,15 +53,14 @@ function clearPersistedState() {
   }
 }
 
-const stepMeta: Record<Step, { title: string; short: string; icon: string }> = {
-  1: { title: "Masukkan Email", short: "Email", icon: "fa-solid fa-envelope" },
-  2: { title: "Kirim Link", short: "Kirim Link", icon: "fa-solid fa-paper-plane" },
-  3: { title: "Cek Email", short: "Cek Email", icon: "fa-solid fa-inbox" },
-  4: { title: "Salin Magic Link", short: "Salin Link", icon: "fa-solid fa-link" },
+const stepMeta: Record<Step, { title: string; short: string }> = {
+  1: { title: "Masukkan Email", short: "Email" },
+  2: { title: "Kirim Link", short: "Kirim Link" },
+  3: { title: "Cek Email", short: "Cek Email" },
+  4: { title: "Salin Magic Link", short: "Salin Link" },
   5: {
     title: "Masukkan Magic Link & Verifikasi",
     short: "Verifikasi",
-    icon: "fa-solid fa-shield-halved",
   },
 };
 
@@ -80,7 +79,7 @@ function Notice({
 }) {
   const toneClass = {
     info: "border-border bg-surface text-muted-foreground",
-    warning: "border-warning/35 bg-warning/8 text-warning-foreground",
+    warning: "border-warning/35 bg-warning/8 text-foreground",
     error: "border-destructive/35 bg-destructive/8 text-destructive",
   }[tone];
   const icon = {
@@ -91,6 +90,7 @@ function Notice({
 
   return (
     <div
+      role={tone === "error" ? "alert" : undefined}
       className={`flex gap-3 rounded-xl border p-3.5 text-xs leading-relaxed sm:text-sm ${toneClass}`}
     >
       <i className={`${icon} mt-0.5 shrink-0`} aria-hidden="true" />
@@ -275,7 +275,7 @@ export function ActivationFlow() {
       <div className="rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-5">
         <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
           <span className="font-medium text-foreground">Progres Aktivasi</span>
-          <span className="font-mono tabular-nums">Step {step} dari 5</span>
+          <span className="font-mono tabular-nums">Langkah {step} dari 5</span>
         </div>
 
         <div className="relative mb-4 h-1.5 w-full overflow-hidden rounded-full bg-surface">
@@ -294,7 +294,7 @@ export function ActivationFlow() {
                 <button
                   type="button"
                   onClick={() => goToStep(value)}
-                  className={`motion-press flex w-full flex-col items-start gap-1.5 rounded-xl border p-2.5 text-left sm:p-3 ${
+                  className={`motion-press flex min-h-11 w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border p-2 text-center sm:p-3 ${
                     active
                       ? "border-primary bg-primary text-primary-foreground shadow-sm"
                       : completed
@@ -302,29 +302,15 @@ export function ActivationFlow() {
                         : "border-border bg-card text-muted-foreground hover:bg-surface/60"
                   }`}
                   aria-current={active ? "step" : undefined}
-                  aria-label={`Step ${value}: ${stepMeta[value].title}`}
+                  aria-label={`Langkah ${value}: ${stepMeta[value].title}`}
                 >
-                  <div className="flex w-full items-center justify-between">
-                    <span
-                      className={`font-mono text-xs font-semibold tabular-nums ${
-                        active
-                          ? "text-primary-foreground"
-                          : completed
-                            ? "text-success"
-                            : "text-muted-foreground"
-                      }`}
-                    >
-                      0{value}
-                    </span>
-                    <i
-                      className={`${
-                        completed && !active
-                          ? "fa-solid fa-check text-success"
-                          : stepMeta[value].icon
-                      } text-xs ${active ? "text-primary-foreground" : "text-muted-foreground"}`}
-                      aria-hidden="true"
-                    />
-                  </div>
+                  <span className="text-sm font-semibold tabular-nums">
+                    {completed ? (
+                      <i className="fa-solid fa-check text-success" aria-hidden="true" />
+                    ) : (
+                      value
+                    )}
+                  </span>
                   <span className="hidden truncate text-xs font-medium sm:block">
                     {stepMeta[value].short}
                   </span>
@@ -344,8 +330,8 @@ export function ActivationFlow() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
           <div>
-            <p className="font-mono text-xs font-semibold text-primary tabular-nums">
-              STEP 0{step}
+            <p className="text-sm font-medium text-primary">
+              Langkah {step}
             </p>
             <h2 className="mt-1 text-xl font-semibold text-foreground sm:text-2xl">
               {stepMeta[step].title}
@@ -408,7 +394,7 @@ export function ActivationFlow() {
                 onClick={() => goToStep(2)}
                 className="motion-press gap-2 px-5"
               >
-                <span>Lanjut ke Step 2</span>
+                <span>Lanjut ke langkah 2</span>
                 <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
               </Button>
             </div>
@@ -537,7 +523,7 @@ export function ActivationFlow() {
 
             <div className="flex flex-wrap gap-2.5 pt-1">
               <Button onClick={() => goToStep(5)} className="motion-press gap-2 px-5">
-                <span>Lanjut ke Step 5</span>
+                <span>Lanjut ke langkah 5</span>
                 <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
               </Button>
               <Button variant="outline" onClick={() => goToStep(3)} className="motion-press">
@@ -710,31 +696,31 @@ function SuccessCard({
           <div className="rounded-xl border border-border bg-surface/60 p-4">
             <dt className="text-xs text-muted-foreground">Email</dt>
             <dd className="mt-1 font-medium break-all text-foreground">
-              {result.data?.email ?? "—"}
+              {result.data?.email ?? "-"}
             </dd>
           </div>
           <div className="rounded-xl border border-border bg-surface/60 p-4">
             <dt className="text-xs text-muted-foreground">UID</dt>
             <dd className="mt-1 font-mono text-xs font-medium break-all text-foreground tabular-nums">
-              {result.data?.uid ?? "—"}
+              {result.data?.uid ?? "-"}
             </dd>
           </div>
           <div className="rounded-xl border border-border bg-surface/60 p-4">
             <dt className="text-xs text-muted-foreground">Order ID</dt>
             <dd className="mt-1 font-mono text-xs font-medium break-all text-foreground tabular-nums">
-              {result.data?.orderId ?? "—"}
+              {result.data?.orderId ?? "-"}
             </dd>
           </div>
           <div className="rounded-xl border border-border bg-surface/60 p-4">
             <dt className="text-xs text-muted-foreground">Berlaku s/d</dt>
             <dd className="mt-1 font-mono text-sm font-medium text-foreground tabular-nums">
-              {result.data?.validUntil ?? "—"}
+              {result.data?.validUntil ?? "-"}
             </dd>
           </div>
           <div className="rounded-xl border border-border bg-surface/60 p-4 sm:col-span-2">
             <dt className="text-xs text-muted-foreground">Plan</dt>
             <dd className="mt-1 font-medium text-foreground">
-              {result.data?.plan ?? "—"}
+              {result.data?.plan ?? "-"}
               {result.data?.duration ? ` · ${result.data.duration}` : ""}
             </dd>
           </div>
@@ -742,7 +728,7 @@ function SuccessCard({
 
         {benefits.length > 0 && (
           <div className="mt-6 border-t border-border pt-6">
-            <p className="text-sm font-medium">Benefits</p>
+            <p className="text-sm font-medium">Manfaat</p>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {benefits.map((benefit) => (
                 <li key={benefit} className="flex items-start gap-2 text-sm text-muted-foreground">

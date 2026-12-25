@@ -5,14 +5,11 @@ const primaryLinks = [
   { to: "/aktivasi", label: "Aktivasi" },
 ];
 
-const secondaryLinks = [
-];
-
 export function Footer() {
   return (
     <footer className="mt-20 border-t border-border bg-card">
       <div className="container-page py-12 sm:py-16">
-        <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr_1fr]">
+        <div className="grid gap-10 lg:grid-cols-[2fr_1fr]">
           <div className="max-w-md">
             <Link to="/" className="inline-flex items-center gap-2.5">
               <img
@@ -30,9 +27,9 @@ export function Footer() {
             </Link>
             <p className="mt-3.5 text-sm leading-relaxed text-muted-foreground">
               Utilitas komunitas independen untuk membantu proses aktivasi akun melalui verifikasi
-              tautan email secara terpandu, aman, dan tanpa memerlukan kata sandi.
+              tautan email secara terpandu tanpa memerlukan kata sandi.
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span>Dibuat oleh Nimzz</span>
               <span aria-hidden="true">·</span>
               <span>Gratis</span>
@@ -44,31 +41,13 @@ export function Footer() {
           </div>
 
           <nav aria-label="Navigasi layanan">
-            <p className="font-mono text-xs font-semibold text-foreground">ALUR &amp; PANDUAN</p>
+            <p className="text-sm font-semibold text-foreground">Alur &amp; panduan</p>
             <ul className="mt-3.5 space-y-2.5 text-sm">
               {primaryLinks.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    <span>{link.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <nav aria-label="Informasi dan dukungan">
-            <p className="font-mono text-xs font-semibold text-foreground">
-              INFORMASI &amp; DUKUNGAN
-            </p>
-            <ul className="mt-3.5 space-y-2.5 text-sm">
-              {secondaryLinks.map((link) => (
-                <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+                    className="inline-flex min-h-11 items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <span>{link.label}</span>
                   </Link>
@@ -81,10 +60,6 @@ export function Footer() {
         <div className="mt-10 flex flex-col justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <p>
             Layanan komunitas independen oleh Nimzz. Tidak berafiliasi dengan Alight Creative Inc.
-          </p>
-          <p className="flex items-center gap-2 font-mono tabular-nums">
-            <i className="fa-solid fa-shield-halved text-primary" aria-hidden="true" />
-            <span>Zero-Credential Storage</span>
           </p>
         </div>
       </div>
