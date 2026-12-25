@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -54,6 +55,7 @@ export function Navbar() {
 
         {/* Zone 3: Primary Action */}
         <div className="flex shrink-0 items-center gap-3">
+          <ThemeToggle />
           <Link
             to="/aktivasi"
             className="motion-press hidden items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-2xs hover:bg-primary/92 sm:inline-flex"
