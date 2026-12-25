@@ -7,3 +7,16 @@ export const API_ENDPOINTS = {
   sendLink: "/api/send-link",
   verify: "/api/verify",
 };
+
+// ===== TAMBAHAN: API baru (skyp.isaaw.web.id) =====
+// Base URL lama tidak disentuh.
+export const NEW_API_BASE_URL = "https://skyp.isaaw.web.id";
+
+export const NEW_API_ENDPOINTS = {
+  health: "/api/health",
+  config: "/api/config",
+  keyStatus: "/api/key/status",
+  emailBulk: "/api/am/email/bulk",
+  sendLink: "/api/am/sendlink",
+  reqPrem: "/api/amp/reqprem",
+} as const;
